@@ -64,12 +64,6 @@ let
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF8/+FK1TAZV7p1a92/ykOXqPGt34rsiHxXLgVG3b/3x"
       ];
     };
-    prince213 = {
-      remotebuild = true;
-      keys = [
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF3g6gsmSDqACwUoCtuDOMKyF4kp+xUWQFMmSGZBkh1K"
-      ];
-    };
     vcunat = {
       remotebuild = true;
       wheel = true;
