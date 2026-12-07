@@ -5,6 +5,7 @@
 }:
 {
   imports = [
+    ./modules/state-version.nix
     ./modules/buildbot
     ./modules/git-pages
     ./modules/hardware.nix

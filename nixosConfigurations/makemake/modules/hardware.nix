@@ -1,7 +1,4 @@
-{ lib, ... }:
 {
-  system.stateVersion = lib.mkDefault "23.05";
-
   networking = {
     defaultGateway = {
       address = "116.202.113.193";
