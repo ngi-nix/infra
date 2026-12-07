@@ -32,14 +32,11 @@
         zfs set mountpoint=legacy rpool
 
         zfs create -o primarycache=all -o recordsize=16k -o logbias=throughput rpool/root
-        zfs create -o primarycache=all -o recordsize=16k -o logbias=throughput rpool/postgres
       '';
 
       mountCommand = ''
         mkdir -p /mnt
         mount -t zfs rpool/root /mnt
-        mkdir -p /mnt/postgres
-        mount -t zfs rpool/postgres /mnt/postgres
         mkdir -p /mnt/boot
         mount /dev/disk/by-label/boot0 /mnt/boot
       '';
