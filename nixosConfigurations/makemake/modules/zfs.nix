@@ -8,10 +8,6 @@
       device = "/dev/disk/by-label/boot0";
       fsType = "ext4";
     };
-    "/postgres" = {
-      device = "rpool/postgres";
-      fsType = "zfs";
-    };
   };
 
   # Yikes: "This is enabled by default for backwards compatibility purposes,
