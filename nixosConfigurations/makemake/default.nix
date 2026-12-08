@@ -1,6 +1,13 @@
-{ inputs, self }:
-inputs.nixpkgs.lib.nixosSystem {
+{
+  inputs,
+  self,
+  withSystem,
+}:
+let
   system = "x86_64-linux";
+in
+inputs.nixpkgs.lib.nixosSystem {
+  inherit system;
 
   modules = [
     # Setup both a master and a worker buildbot instance in this host
@@ -11,4 +18,8 @@ inputs.nixpkgs.lib.nixosSystem {
     ./configuration.nix
     { nix.nixPath = [ "nixpkgs=${inputs.nixpkgs}" ]; }
   ];
+
+  specialArgs = {
+    inputs' = withSystem system ({ inputs', ... }: inputs');
+  };
 }

@@ -1,4 +1,6 @@
 {
+  pkgs,
+  inputs',
   lib,
   config,
   ...
@@ -43,6 +45,23 @@ in
     buildbot-nix.worker = {
       enable = true;
       workerPasswordFile = secret "worker";
+    };
+
+    buildbot-nix.packages = {
+      # Upstream's buildbot-effects derivation doesn't handle `__structuredAttrs = true`, which became the default after
+      # buildbot-nix was abandoned.
+      # See <https://github.com/nix-community/buildbot-nix/blob/main/packages/buildbot-effects.nix#L14>
+      # and <https://github.com/NixOS/nixpkgs/commit/6b01148e2e976730161c202085951545e40a7cf3>.
+      #
+      # We intend to move off of buildbot-nix, see <https://github.com/ngi-nix/forge/issues/352>.
+      buildbot-effects = inputs'.buildbot-nix.packages.buildbot-effects.overrideAttrs (oldAttrs: {
+        makeWrapperArgs = [
+          "--prefix"
+          "PATH"
+          ":"
+          (lib.makeBinPath [ pkgs.bubblewrap ])
+        ];
+      });
     };
 
     caddy.virtualHosts.${domain}.extraConfig = ''
