@@ -31,7 +31,6 @@ in
         appId = 6131644;
         appSecretKeyFile = secret "nixbot.pem";
         topic = null;
-        repoAllowlist = [ "ngi-nix/infra" ];
       };
       cachix = {
         enable = true;
