@@ -3,8 +3,8 @@
   ...
 }:
 let
-  domain = "buildbot.ngi.nixos.org";
-  sopsPrefix = suffix: "buildbot/${suffix}";
+  domain = "nixbot.ngi.nixos.org";
+  sopsPrefix = suffix: "nixbot/${suffix}";
   secret = key: config.sops.secrets.${sopsPrefix key}.path;
 in
 {
@@ -20,15 +20,14 @@ in
         "github:jfly"
         "github:phanirithvij"
       ];
-      # Preserve existing branch protection check names.
-      statusContextPrefix = "buildbot";
+      statusContextPrefix = "nixbot";
       github = {
         enable = true;
-        oauthId = "Ov23linNGNKJg5zddrwX";
+        oauthId = "Iv23liq6x50vaMs5Argb";
         oauthSecretFile = secret "github/oauth";
         webhookSecretFile = secret "github/webhook";
-        appId = 994441;
-        appSecretKeyFile = secret "buildbot.pem";
+        appId = 6131644;
+        appSecretKeyFile = secret "nixbot.pem";
       };
       cachix = {
         enable = true;
@@ -59,7 +58,7 @@ in
           name = sopsPrefix key;
           value = {
             inherit key;
-            sopsFile = ../../secrets/buildbot.json;
+            sopsFile = ../../secrets/nixbot.json;
           };
         })
         [
@@ -68,8 +67,8 @@ in
         ]
     ))
     // {
-      ${sopsPrefix "buildbot.pem"} = {
-        sopsFile = ../../secrets/buildbot.pem;
+      ${sopsPrefix "nixbot.pem"} = {
+        sopsFile = ../../secrets/nixbot.pem;
         format = "binary";
       };
     };
