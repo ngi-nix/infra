@@ -40,15 +40,20 @@ in
       evalMaxMemorySize = 8192;
     };
 
-    caddy.virtualHosts.${domain}.extraConfig = ''
-      reverse_proxy localhost:${toString config.services.nixbot.port} {
-        flush_interval -1
-      }
+    caddy.virtualHosts = {
+      ${domain}.extraConfig = ''
+        reverse_proxy localhost:${toString config.services.nixbot.port} {
+          flush_interval -1
+        }
 
-      header {
-        Strict-Transport-Security max-age=15552000;
-      }
-    '';
+        header {
+          Strict-Transport-Security max-age=15552000;
+        }
+      '';
+      "buildbot.ngi.nixos.org".extraConfig = ''
+        redir https://${domain} permanent
+      '';
+    };
   };
 
   sops.secrets =
