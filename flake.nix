@@ -6,6 +6,8 @@
   inputs.buildbot-nix.url = "github:nix-community/buildbot-nix";
   inputs.flake-parts.url = "github:hercules-ci/flake-parts";
   inputs.forge.url = "github:ngi-nix/forge/master";
+  inputs.nixbot.inputs.nixpkgs.follows = "nixpkgs";
+  inputs.nixbot.url = "github:Mic92/nixbot";
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
   inputs.sops-nix.inputs.nixpkgs.follows = "nixpkgs";
   inputs.sops-nix.url = "github:Mic92/sops-nix";
