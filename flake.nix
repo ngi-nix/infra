@@ -31,6 +31,7 @@
         ./flake-modules/nixosConfigurations.nix
         ./flake-modules/devShells.nix
         ./flake-modules/offen.nix
+        ./flake-modules/goupile.nix
       ];
     };
 }
