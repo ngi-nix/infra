@@ -13,6 +13,7 @@ inputs.nixpkgs.lib.nixosSystem {
     # Setup both a master and a worker buildbot instance in this host
     inputs.buildbot-nix.nixosModules.buildbot-master
     inputs.buildbot-nix.nixosModules.buildbot-worker
+    inputs.nixbot.nixosModules.nixbot
     inputs.sops-nix.nixosModules.default
     self.nixosModules.offen
     ./configuration.nix

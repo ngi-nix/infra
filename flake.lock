@@ -222,6 +222,26 @@
         "type": "github"
       }
     },
+    "nixbot": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796279545,
+        "narHash": "sha256-KapD+CB0ot7jPfP1W6IwdEYjGKacsDql4JA1KuJmvWQ=",
+        "owner": "Mic92",
+        "repo": "nixbot",
+        "rev": "21b4bfd2c669e576d98c4ebe7587671d1c4c59fc",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Mic92",
+        "repo": "nixbot",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1792773339,
@@ -289,6 +309,7 @@
         "buildbot-nix": "buildbot-nix",
         "flake-parts": "flake-parts",
         "forge": "forge",
+        "nixbot": "nixbot",
         "nixpkgs": "nixpkgs_2",
         "sops-nix": "sops-nix",
         "systems": "systems_2",

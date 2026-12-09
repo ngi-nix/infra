@@ -7,6 +7,7 @@
   imports = [
     ./modules/state-version.nix
     ./modules/buildbot
+    ./modules/nixbot
     ./modules/git-pages
     ./modules/hardware.nix
     ./modules/sops.nix
