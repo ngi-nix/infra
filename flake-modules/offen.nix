@@ -1,7 +1,6 @@
 {
   self,
   lib,
-  withSystem,
   ...
 }:
 # After provisioning Offen, run `offen setup` to create your first
@@ -14,18 +13,19 @@ let
   offenPort = 14554;
 in
 {
-  perSystem = { self', pkgs, ... }: {
+  perSystem = { config, pkgs, ... }: {
     forge.pkgs.offen.enable = true;
     forge.apps.offen = {
       enable = true;
       description = lib.mkForce "Custom offen service configuration.";
+      parameters.port.value = lib.mkForce offenPort;
       services.components.offen.process = {
         command = lib.mkForce (
           lib.getExe (
             pkgs.writeShellApplication {
               name = "offen-with-sendmail";
               runtimeInputs = [
-                self'.packages.pkgs.offen
+                config.forge.pkgs.offen.result.derivation
 
                 # Offen uses `which sendmail` to find a sendmail executable:
                 # <https://github.com/offen/offen/blob/v1.4.2/server/mailer/sendmailmailer/mailer.go#L47>.
@@ -59,8 +59,6 @@ in
 
         # https://docs.offen.dev/running-offen/configuring-the-application/
         environment = {
-          OFFEN_SERVER_PORT = lib.mkForce (toString offenPort);
-
           # Offen would prefer that you *not* run it behind a reverse proxy [0].
           # We must, though, as we already have caddy bound on 80 and 443, or
           # we'd need another public IP address to bind on 80 and 443.
@@ -70,17 +68,12 @@ in
 
           # OFFEN_APP_LOGLEVEL = "debug";
         };
-
-        ports = lib.mkForce [ "${toString offenPort}:${toString offenPort}" ];
       };
     };
   };
 
   flake.nixosModules.offen =
-    { config, pkgs, ... }:
-    let
-      flakeConfig' = withSystem pkgs.stdenv.hostPlatform.system ({ config, ... }: config);
-    in
+    { config, ... }:
     {
       imports = [
         self.packages.x86_64-linux.apps.offen.nixosModules.default
@@ -91,26 +84,7 @@ in
       # ```
       sops.secrets.offen-secret = { };
 
-      # Provide the `OFFEN_SECRET` environment variable to Offen by reading a secret file.
-      # Honestly not sure if this is the best approach. See
-      # <https://github.com/ngi-nix/forge/issues/1032> for a discussion about
-      # how to do this.
-      systemd.services.offen.serviceConfig = {
-        LoadCredential = "offen_secret:${config.sops.secrets.offen-secret.path}";
-        ExecStart = lib.mkForce (
-          lib.getExe (
-            pkgs.writeShellApplication {
-              name = "offen-with-secrets";
-              text = ''
-                OFFEN_SECRET=$(< "$CREDENTIALS_DIRECTORY"/offen_secret)
-                export OFFEN_SECRET
-
-                exec ${flakeConfig'.forge.apps.offen.services.components.offen.process.command} "$@"
-              '';
-            }
-          )
-        );
-      };
+      forge.apps.offen.secrets.offen.secret = config.sops.secrets.offen-secret.path;
 
       services.caddy.virtualHosts."offen.ngi.nixos.org" = {
         extraConfig = ''
