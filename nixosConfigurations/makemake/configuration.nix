@@ -9,6 +9,7 @@
     ./modules/buildbot
     ./modules/nixbot
     ./modules/git-pages
+    ./modules/liberaforms
     ./modules/hardware.nix
     ./modules/sops.nix
     ./modules/zfs.nix
