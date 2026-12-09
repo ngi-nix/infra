@@ -1,7 +1,6 @@
 {
   self,
   lib,
-  withSystem,
   ...
 }:
 # After provisioning Offen, run `offen setup` to create your first
@@ -74,10 +73,7 @@ in
   };
 
   flake.nixosModules.offen =
-    { config, pkgs, ... }:
-    let
-      flakeConfig' = withSystem pkgs.stdenv.hostPlatform.system ({ config, ... }: config);
-    in
+    { config, ... }:
     {
       imports = [
         self.packages.x86_64-linux.apps.offen.nixosModules.default
@@ -88,26 +84,7 @@ in
       # ```
       sops.secrets.offen-secret = { };
 
-      # Provide the `OFFEN_SECRET` environment variable to Offen by reading a secret file.
-      # Honestly not sure if this is the best approach. See
-      # <https://github.com/ngi-nix/forge/issues/1032> for a discussion about
-      # how to do this.
-      systemd.services.offen.serviceConfig = {
-        LoadCredential = "offen_secret:${config.sops.secrets.offen-secret.path}";
-        ExecStart = lib.mkForce (
-          lib.getExe (
-            pkgs.writeShellApplication {
-              name = "offen-with-secrets";
-              text = ''
-                OFFEN_SECRET=$(< "$CREDENTIALS_DIRECTORY"/offen_secret)
-                export OFFEN_SECRET
-
-                exec ${flakeConfig'.forge.apps.offen.services.components.offen.process.command} "$@"
-              '';
-            }
-          )
-        );
-      };
+      forge.apps.offen.secrets.offen.secret = config.sops.secrets.offen-secret.path;
 
       services.caddy.virtualHosts."offen.ngi.nixos.org" = {
         extraConfig = ''
