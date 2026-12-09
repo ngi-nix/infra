@@ -19,6 +19,7 @@ in
     forge.apps.offen = {
       enable = true;
       description = lib.mkForce "Custom offen service configuration.";
+      parameters.port.value = lib.mkForce offenPort;
       services.components.offen.process = {
         command = lib.mkForce (
           lib.getExe (
@@ -59,8 +60,6 @@ in
 
         # https://docs.offen.dev/running-offen/configuring-the-application/
         environment = {
-          OFFEN_SERVER_PORT = lib.mkForce (toString offenPort);
-
           # Offen would prefer that you *not* run it behind a reverse proxy [0].
           # We must, though, as we already have caddy bound on 80 and 443, or
           # we'd need another public IP address to bind on 80 and 443.
@@ -70,8 +69,6 @@ in
 
           # OFFEN_APP_LOGLEVEL = "debug";
         };
-
-        ports = lib.mkForce [ "${toString offenPort}:${toString offenPort}" ];
       };
     };
   };
