@@ -1,9 +1,6 @@
 {
   description = "ngi-nix infrastructure";
 
-  inputs.buildbot-nix.inputs.nixpkgs.follows = "nixpkgs";
-  inputs.buildbot-nix.inputs.treefmt-nix.follows = "treefmt-nix";
-  inputs.buildbot-nix.url = "github:nix-community/buildbot-nix";
   inputs.flake-parts.url = "github:hercules-ci/flake-parts";
   inputs.forge.url = "github:ngi-nix/forge/master";
   inputs.nixbot.inputs.nixpkgs.follows = "nixpkgs";
