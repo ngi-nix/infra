@@ -14,7 +14,7 @@ let
   offenPort = 14554;
 in
 {
-  perSystem = { self', pkgs, ... }: {
+  perSystem = { config, pkgs, ... }: {
     forge.pkgs.offen.enable = true;
     forge.apps.offen = {
       enable = true;
@@ -25,7 +25,7 @@ in
             pkgs.writeShellApplication {
               name = "offen-with-sendmail";
               runtimeInputs = [
-                self'.packages.pkgs.offen
+                config.forge.pkgs.offen.result.derivation
 
                 # Offen uses `which sendmail` to find a sendmail executable:
                 # <https://github.com/offen/offen/blob/v1.4.2/server/mailer/sendmailmailer/mailer.go#L47>.
