@@ -1,4 +1,5 @@
 {
+  lib,
   config,
   pkgs,
   ...
@@ -8,6 +9,9 @@ let
   # track: https://nixpkgs-tracker.ocfox.me/?pr=599868
   liberaformsPkg = pkgs.callPackage ./package/package.nix { };
   domain = "forms.ngi.nixos.org";
+
+  stateDir = "/var/lib/liberaforms";
+  brandDir = "${stateDir}/uploads/media/brand";
 in
 {
   imports = [
@@ -37,6 +41,14 @@ in
     };
   };
 
+  # FIXME: allow brand directory to be writable by service in nixos module
+  # Keep this still because declerative config here is better than uploading files from somewhere, logging in as admin
+  systemd.services.liberaforms.preStart = lib.mkAfter ''
+    install -d -m 0755 "${brandDir}"
+    install -m 0644 "${../../../../assets/favicon.ico}" "${brandDir}/favicon.ico"
+    install -m 0644 "${../../../../assets/logo.png}" "${brandDir}/logo.png"
+  '';
+
   services.caddy.virtualHosts.${domain}.extraConfig = ''
     header {
       Referrer-Policy "origin-when-cross-origin"
@@ -56,17 +68,17 @@ in
     }
 
     handle /favicon.ico {
-      root * /var/lib/liberaforms/uploads/media/brand
+      root * ${brandDir}
       file_server
     }
 
     handle /logo.png {
-      root * /var/lib/liberaforms/uploads/media/brand
+      root * ${brandDir}
       file_server
     }
 
     handle_path /file/media/* {
-      root * /var/lib/liberaforms/uploads/media
+      root * ${stateDir}/uploads/media
       file_server
     }
 
