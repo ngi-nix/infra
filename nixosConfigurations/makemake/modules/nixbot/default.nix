@@ -46,10 +46,6 @@ in
         reverse_proxy localhost:${toString config.services.nixbot.port} {
           flush_interval -1
         }
-
-        header {
-          Strict-Transport-Security max-age=15552000;
-        }
       '';
       "buildbot.ngi.nixos.org".extraConfig = ''
         redir https://${domain} permanent
