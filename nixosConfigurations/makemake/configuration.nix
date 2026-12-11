@@ -6,7 +6,6 @@
 {
   imports = [
     ./modules/state-version.nix
-    ./modules/buildbot
     ./modules/nixbot
     ./modules/git-pages
     ./modules/liberaforms
@@ -109,6 +108,8 @@
         '';
       };
     };
+    # makemake uses Caddy instead of nginx (offen module enables nginx).
+    nginx.enable = lib.mkForce false;
     openssh = {
       enable = true;
       settings.PasswordAuthentication = false;
