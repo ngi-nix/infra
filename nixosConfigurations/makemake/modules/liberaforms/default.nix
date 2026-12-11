@@ -12,6 +12,7 @@ in
 {
   imports = [
     ./module
+    ./extra-wrapper.nix
   ];
 
   sops.secrets = {
