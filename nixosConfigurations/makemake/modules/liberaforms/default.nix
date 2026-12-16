@@ -5,9 +5,6 @@
   ...
 }:
 let
-  # TODO: re-use module from nixpkgs on next nixos-26.11 bump
-  # track: https://nixpkgs-tracker.ocfox.me/?pr=599868
-  liberaformsPkg = pkgs.callPackage ./package/package.nix { };
   domain = "forms.ngi.nixos.org";
 
   stateDir = "/var/lib/liberaforms";
@@ -15,7 +12,7 @@ let
 in
 {
   imports = [
-    ./module
+    # TODO upstream this to nixpkgs
     ./extra-wrapper.nix
   ];
 
@@ -26,7 +23,6 @@ in
 
   services.liberaforms = {
     enable = true;
-    package = liberaformsPkg;
     secrets = {
       # nix run nixpkgs#openssl -- rand -hex 32
       keyFile = config.sops.secrets."liberaforms/secret-key".path;
@@ -63,7 +59,7 @@ in
     }
 
     handle_path /static/* {
-      root * ${liberaformsPkg}/share/liberaforms/liberaforms/static
+      root * ${pkgs.liberaforms}/share/liberaforms/liberaforms/static
       file_server
     }
 
