@@ -165,5 +165,6 @@
       "/dev/nvme1n1"
     ];
     copyKernels = true;
+    configurationLimit = 3;
   };
 }
