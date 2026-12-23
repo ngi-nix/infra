@@ -19,54 +19,60 @@ in
       enable = true;
       description = lib.mkForce "Custom offen service configuration.";
       parameters.port.value = lib.mkForce offenPort;
-      services.components.offen.process = {
-        command = lib.mkForce (
-          lib.getExe (
-            pkgs.writeShellApplication {
-              name = "offen-with-sendmail";
-              runtimeInputs = [
-                config.forge.pkgs.offen.result.derivation
+      services.components.offen = {
+        # makemake already runs Caddy as the reverse proxy, so disable forge's
+        # nginx/ACME reverseProxy integration.
+        endpoints.web.proxy.path = lib.mkForce null;
 
-                # Offen uses `which sendmail` to find a sendmail executable:
-                # <https://github.com/offen/offen/blob/v1.4.2/server/mailer/sendmailmailer/mailer.go#L47>.
-                pkgs.which
-                # Quick and dirty hack to be able to see emails before we set up SMTP.
-                # Doing this right is tracked by <https://github.com/ngi-nix/infra/issues/81>.
-                (pkgs.writeShellApplication {
-                  name = "sendmail";
-                  runtimeInputs = [
-                    pkgs.util-linux # Provides `logger`.
-                  ];
-                  text = ''
-                    logger --tag fake-sendmail "invoked with $*"
-                    cat /dev/stdin | logger --tag fake-sendmail
+        process = {
+          command = lib.mkForce (
+            lib.getExe (
+              pkgs.writeShellApplication {
+                name = "offen-with-sendmail";
+                runtimeInputs = [
+                  config.forge.pkgs.offen.result.derivation
 
-                    {
-                      echo "SMTP is not yet configured."
-                      echo "For now, ssh to makemake and run 'sudo journalctl -u offen.service -t fake-sendmail -f' to view emails."
-                      echo ""
-                      echo "Setting up SMTP is tracked by <https://github.com/ngi-nix/infra/issues/81>."
-                    } >/dev/stderr
-                  '';
-                })
-              ];
-              text = ''
-                exec offen "$@"
-              '';
-            }
-          )
-        );
+                  # Offen uses `which sendmail` to find a sendmail executable:
+                  # <https://github.com/offen/offen/blob/v1.4.2/server/mailer/sendmailmailer/mailer.go#L47>.
+                  pkgs.which
+                  # Quick and dirty hack to be able to see emails before we set up SMTP.
+                  # Doing this right is tracked by <https://github.com/ngi-nix/infra/issues/81>.
+                  (pkgs.writeShellApplication {
+                    name = "sendmail";
+                    runtimeInputs = [
+                      pkgs.util-linux # Provides `logger`.
+                    ];
+                    text = ''
+                      logger --tag fake-sendmail "invoked with $*"
+                      cat /dev/stdin | logger --tag fake-sendmail
 
-        # https://docs.offen.dev/running-offen/configuring-the-application/
-        environment = {
-          # Offen would prefer that you *not* run it behind a reverse proxy [0].
-          # We must, though, as we already have caddy bound on 80 and 443, or
-          # we'd need another public IP address to bind on 80 and 443.
-          #
-          # [0]: https://docs.offen.dev/running-offen/installation-requirements/#running-the-application-behind-a-reverse-proxy
-          OFFEN_SERVER_REVERSEPROXY = "true";
+                      {
+                        echo "SMTP is not yet configured."
+                        echo "For now, ssh to makemake and run 'sudo journalctl -u offen.service -t fake-sendmail -f' to view emails."
+                        echo ""
+                        echo "Setting up SMTP is tracked by <https://github.com/ngi-nix/infra/issues/81>."
+                      } >/dev/stderr
+                    '';
+                  })
+                ];
+                text = ''
+                  exec offen "$@"
+                '';
+              }
+            )
+          );
 
-          # OFFEN_APP_LOGLEVEL = "debug";
+          # https://docs.offen.dev/running-offen/configuring-the-application/
+          environment = {
+            # Offen would prefer that you *not* run it behind a reverse proxy [0].
+            # We must, though, as we already have caddy bound on 80 and 443, or
+            # we'd need another public IP address to bind on 80 and 443.
+            #
+            # [0]: https://docs.offen.dev/running-offen/installation-requirements/#running-the-application-behind-a-reverse-proxy
+            OFFEN_SERVER_REVERSEPROXY = lib.mkForce "true";
+
+            # OFFEN_APP_LOGLEVEL = "debug";
+          };
         };
       };
     };
